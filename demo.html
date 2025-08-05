@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北京房价研究文章平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            line-height: 1.6;
+            color: #1e293b;
+            background-color: #f8fafc;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+            margin-bottom: 32px;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+        
+        .hover-lift {
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        
+        // Sample data
+        const priceData = [
+            { month: 'Jan 2023', price: 58420, volume: 12500 },
+            { month: 'Feb 2023', price: 59180, volume: 11800 },
+            { month: 'Mar 2023', price: 60250, volume: 13200 },
+            { month: 'Apr 2023', price: 61100, volume: 14500 },
+            { month: 'May 2023', price: 61850, volume: 15200 },
+            { month: 'Jun 2023', price: 62400, volume: 14800 },
+            { month: 'Jul 2023', price: 63200, volume: 16100 },
+            { month: 'Aug 2023', price: 63850, volume: 15800 },
+            { month: 'Sep 2023', price: 64200, volume: 16500 },
+            { month: 'Oct 2023', price: 64800, volume: 17200 },
+            { month: 'Nov 2023', price: 65100, volume: 16800 },
+            { month: 'Dec 2023', price: 65420, volume: 17500 }
+        ];
+        
+        const districtData = [
+            { district: 'Dongcheng', avgPrice: 89500, growth: 12.5 },
+            { district: 'Xicheng', avgPrice: 92300, growth: 11.8 },
+            { district: 'Chaoyang', avgPrice: 68200, growth: 8.2 },
+            { district: 'Haidian', avgPrice: 71800, growth: 9.1 },
+            { district: 'Fengtai', avgPrice: 52400, growth: 6.8 },
+            { district: 'Shijingshan', avgPrice: 48900, growth: 5.9 }
+        ];
+        
+        function Header() {
+            return (
+                <header className="fixed top-0 left-0 right-0 z-50 bg-white shadow-sm border-b border-gray-200">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="flex items-center justify-between h-16">
+                            <div className="flex items-center space-x-4">
+                                <div className="flex items-center space-x-2">
+                                    <div className="w-8 h-8 bg-gradient-to-br from-blue-900 to-blue-600 rounded-lg flex items-center justify-center">
+                                        <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                            <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h1 className="text-xl font-bold text-gray-900">北京房产研究</h1>
+                                        <p className="text-xs text-gray-500">专业市场分析</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex items-center space-x-3">
+                                <button className="px-4 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50">
+                                    分享
+                                </button>
+                                <button className="px-4 py-2 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                                    下载报告
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+            );
+        }
+        
+        function ExecutiveSummary() {
+            return (
+                <div className="mb-12">
+                    <h2 className="text-3xl font-bold text-gray-900 mb-6">执行摘要</h2>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div className="section-card hover-lift">
+                            <div className="flex items-center space-x-4">
+                                <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <svg className="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fillRule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clipRule="evenodd" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div className="text-2xl font-bold text-gray-900">8.5%</div>
+                                    <p className="text-sm text-gray-500">同比增长</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="section-card hover-lift">
+                            <div className="flex items-center space-x-4">
+                                <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <svg className="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div className="text-2xl font-bold text-gray-900">¥65,420</div>
+                                    <p className="text-sm text-gray-500">每平方米</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div className="section-card hover-lift">
+                            <div className="flex items-center space-x-4">
+                                <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                    <svg className="w-6 h-6 text-orange-600" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div className="text-2xl font-bold text-gray-900">142,580</div>
+                                    <p className="text-sm text-gray-500">2024年销售套数</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div className="section-card">
+                        <p className="text-lg text-gray-700 leading-relaxed mb-6">
+                            2024年北京房地产市场表现出持续的韧性和温和的增长模式。
+                            我们的综合分析显示<strong>同比价格上涨8.5%</strong>，这主要由核心区域的持续需求和中心地区的有限供应推动。
+                        </p>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <h4 className="text-lg font-semibold text-gray-900 mb-3">主要发现</h4>
+                                <ul className="space-y-2 text-gray-700">
+                                    <li className="flex items-start space-x-2">
+                                        <span className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></span>
+                                        <span>中心城区（东城、西城）房价涨幅最大</span>
+                                    </li>
+                                    <li className="flex items-start space-x-2">
+                                        <span className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></span>
+                                        <span>新开发项目主要集中在外环地区</span>
+                                    </li>
+                                    <li className="flex items-start space-x-2">
+                                        <span className="w-2 h-2 bg-blue-500 rounded-full mt-2 flex-shrink-0"></span>
+                                        <span>豪宅市场表现超过中端市场12%</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div>
+                                <h4 className="text-lg font-semibold text-gray-900 mb-3">市场展望</h4>
+                                <div className="space-y-3">
+                                    <div className="flex items-center space-x-2">
+                                        <span className="px-2 py-1 text-xs bg-green-100 text-green-800 rounded">积极</span>
+                                        <span className="text-gray-700">需求持续增长</span>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <span className="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded">温和</span>
+                                        <span className="text-gray-700">供应约束</span>
+                                    </div>
+                                    <div className="flex items-center space-x-2">
+                                        <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">稳定</span>
+                                        <span className="text-gray-700">政策环境</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+        
+        function ChartComponent({ chartId, type, data, title }) {
+            const chartRef = useRef(null);
+            
+            useEffect(() => {
+                if (chartRef.current) {
+                    const ctx = chartRef.current.getContext('2d');
+                    
+                    if (window.chartInstances && window.chartInstances[chartId]) {
+                        window.chartInstances[chartId].destroy();
+                    }
+                    
+                    if (!window.chartInstances) {
+                        window.chartInstances = {};
+                    }
+                    
+                    const config = type === 'line' ? {
+                        type: 'line',
+                        data: {
+                            labels: data.map(d => d.month),
+                            datasets: [{
+                                label: '每平方米价格',
+                                data: data.map(d => d.price),
+                                borderColor: '#3b82f6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: false,
+                                    ticks: {
+                                        callback: function(value) {
+                                            return '¥' + (value / 1000).toFixed(0) + 'k';
+                                        }
+                                    }
+                                }
+                            },
+                            plugins: {
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return '价格: ¥' + context.parsed.y.toLocaleString();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } : {
+                        type: 'bar',
+                        data: {
+                            labels: data.map(d => d.month),
+                            datasets: [{
+                                label: '交易量',
+                                data: data.map(d => d.volume),
+                                backgroundColor: '#10b981',
+                                borderColor: '#059669',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: function(value) {
+                                            return (value / 1000).toFixed(0) + 'k';
+                                        }
+                                    }
+                                }
+                            },
+                            plugins: {
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return '交易量: ' + context.parsed.y.toLocaleString() + ' 套';
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    };
+                    
+                    window.chartInstances[chartId] = new Chart(ctx, config);
+                }
+            }, [chartId, type, data]);
+            
+            return (
+                <div className="chart-container">
+                    <h3 className="text-xl font-semibold text-gray-900 mb-4">{title}</h3>
+                    <div style={{ height: '300px' }}>
+                        <canvas ref={chartRef} id={chartId}></canvas>
+                    </div>
+                </div>
+            );
+        }
+        
+        function DataVisualization() {
+            return (
+                <div className="mb-12">
+                    <h2 className="text-3xl font-bold text-gray-900 mb-6">数据可视化仪表板</h2>
+                    
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <ChartComponent 
+                            chartId="priceChart"
+                            type="line"
+                            data={priceData}
+                            title="平均价格趋势"
+                        />
+                        <ChartComponent 
+                            chartId="volumeChart"
+                            type="bar"
+                            data={priceData}
+                            title="交易量"
+                        />
+                    </div>
+                </div>
+            );
+        }
+        
+        function App() {
+            return (
+                <div className="min-h-screen bg-gray-50">
+                    <Header />
+                    <main className="pt-16">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                            <div className="text-center mb-12">
+                                <h1 className="text-4xl font-bold text-gray-900 mb-4">
+                                    2024年北京房地产市场分析
+                                </h1>
+                                <p className="text-xl text-gray-600 mb-6">
+                                    价格趋势、市场动态和未来预测的综合研究
+                                </p>
+                                <div className="flex items-center justify-center space-x-6 text-sm text-gray-500">
+                                    <span>发布时间：2024年1月</span>
+                                    <span>•</span>
+                                    <span>作者：房地产研究团队</span>
+                                    <span>•</span>
+                                    <span>阅读时间：15分钟</span>
+                                </div>
+                            </div>
+                            
+                            <hr className="border-gray-200 mb-12" />
+                            
+                            <ExecutiveSummary />
+                            <DataVisualization />
+                            
+                            <div className="section-card text-center">
+                                <h3 className="text-xl font-semibold text-gray-900 mb-4">完整分析报告</h3>
+                                <p className="text-gray-600 mb-6">
+                                    此演示展示了我们北京房价研究平台的核心功能。
+                                    完整应用程序包括高级预测模型、详细的区域分析和交互式市场洞察。
+                                </p>
+                                <button className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                    查看完整应用
+                                </button>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        }
+        
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+    
+</body>
+</html>
